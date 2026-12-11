@@ -47,7 +47,7 @@ _ Data Structures Used _
 
 _ Project Structure _
 
-
+```text
 graduation-clearance-system/
 │
 ├── README.md
@@ -65,7 +65,7 @@ graduation-clearance-system/
 ├── Screenshots/
 │
 └── Submission_Info/
-
+```
 
 _ Requirements _
 
