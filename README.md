@@ -123,7 +123,7 @@ _ Team Information _
 **Course:** CS212 – Data Structures  
 **Project:** Graduation Clearance System  
 **Semester:** Fall 2026–2027  
-**Practical Section:** 7175
+**Practical Section:** 7175\7170
 
 _ Notes _
 
