@@ -19,28 +19,141 @@ int queueCount = 0;
 string CompletedSteps[MAX];
 int CompletedStudentIDs[MAX];
 int top = -1;
-
+    
 // BST
 struct StudentNode {
-    int id;
-    string name;
-    string department;
-    int CompletedHours;
-    bool clearanceCompleted;
-    StudentNode *left, *right;
+    int id ;
+    string name ;
+    string department ;
+    int CompletedHours ;
+    bool clearanceCompleted ;
+    StudentNode* left, * right ;
 };
 
-StudentNode *root = nullptr;
+StudentNode* root = nullptr;
+// BST Search
+StudentNode* SearchStudent(StudentNode* root, int id) {
+    if (root == nullptr) {
+        return nullptr;
+    }
+
+    if (id == root->id) {
+        return root;
+    }
+
+    if (id < root->id) {
+        return SearchStudent(root->left, id);
+    }
+    else {
+        return SearchStudent(root->right, id);
+    }
+}
+
+// BST Insert
+StudentNode* InsertStudent(StudentNode* root, int id, string name,
+    string department) {
+
+    if (root == nullptr) {
+        StudentNode* NewNode = new StudentNode;
+
+        NewNode->id = id;
+        NewNode->name = name;
+        NewNode->department = department;
+        NewNode->CompletedHours = 0;
+        NewNode->clearanceCompleted = false;
+        NewNode->left = nullptr;
+        NewNode->right = nullptr;
+
+        return NewNode;
+    }
+
+    if (id < root->id) {
+        root->left = InsertStudent(root->left, id, name, department);
+    }
+    else if (id > root->id) {
+        root->right = InsertStudent(root->right, id, name, department);
+    }
+    else {
+        cout << "Student ID already exists\n";
+    }
+
+    return root;
+}
 
 // Linked List
 struct RequirementNode {
     string step;
-    RequirementNode *next;
+    RequirementNode* next;
 };
 
-RequirementNode *csHead = nullptr;
-RequirementNode *accountingHead = nullptr;
+RequirementNode* csHead = nullptr;
+RequirementNode* accountingHead = nullptr;
+// Linked List functions
+void AddRequirement(RequirementNode*& head, const string& step) {
+    RequirementNode* NewNode = new RequirementNode{ step, nullptr };
 
+    if (head == nullptr) {
+        head = NewNode;
+        return;
+    }
+
+    RequirementNode* current = head;
+
+    while (current->next != nullptr) {
+        current = current->next;
+    }
+
+    current->next = NewNode;
+}
+
+void SetupRequirements() {
+    AddRequirement(csHead, "Library Clearance");
+    AddRequirement(csHead, "Computer Lab Clearance");
+    AddRequirement(csHead, "Finance Clearance");
+
+    AddRequirement(accountingHead, "Library Clearance");
+    AddRequirement(accountingHead, "Department Office Clearance");
+    AddRequirement(accountingHead, "Finance Clearance");
+}
+
+RequirementNode* GetRequirements(const string& department) {
+    if (department == "CS") {
+        return csHead;
+    }
+
+    if (department == "Accounting") {
+        return accountingHead;
+    }
+
+    return nullptr;
+}
+
+void DisplayDepartmentRequirements(const string& department) {
+    RequirementNode* current = GetRequirements(department);
+
+    if (current == nullptr) {
+        cout << "\nNo requirements found \n";
+        return;
+    }
+
+    cout << "\nRequirements for " << department << ":\n";
+
+    int number = 1;
+
+    while (current != nullptr) {
+        cout << number << ". " << current->step << endl;
+        current = current->next;
+        number++;
+    }
+}
+
+void DeleteRequirements(RequirementNode*& head) {
+    while (head != nullptr) {
+        RequirementNode* nextNode = head->next;
+        delete head;
+        head = nextNode;
+    }
+}
 // Menu
 void show() {
     cout << "\n";
@@ -64,135 +177,23 @@ void show() {
     cout << "   Select an option: ";
 }
 
-// Input validation
+// Input Validation
 int readInt(string message) {
     int number;
 
-    cout << message;
+    cout <<message;
 
     while (!(cin >> number)) {
         cout << "Invalid input Please enter a number: ";
         cin.clear();
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cin.ignore(numeric_limits<streamsize>::max(),'\n');
     }
 
     return number;
 }
 
-// Linked List functions
-void AddRequirement(RequirementNode *&head, const string &step) {
-    RequirementNode *NewNode = new RequirementNode{step, nullptr};
 
-    if (head == nullptr) {
-        head = NewNode;
-        return;
-    }
-
-    RequirementNode *current = head;
-
-    while (current->next != nullptr) {
-        current = current->next;
-    }
-
-    current->next = NewNode;
-}
-
-void SetupRequirements() {
-    AddRequirement(csHead, "Library Clearance");
-    AddRequirement(csHead, "Computer Lab Clearance");
-    AddRequirement(csHead, "Finance Clearance");
-
-    AddRequirement(accountingHead, "Library Clearance");
-    AddRequirement(accountingHead, "Department Office Clearance");
-    AddRequirement(accountingHead, "Finance Clearance");
-}
-
-RequirementNode *GetRequirements(const string &department) {
-    if (department == "CS") {
-        return csHead;
-    }
-
-    if (department == "Accounting") {
-        return accountingHead;
-    }
-
-    return nullptr;
-}
-
-void DisplayDepartmentRequirements(const string &department) {
-    RequirementNode *current = GetRequirements(department);
-
-    if (current == nullptr) {
-        cout << "\nNo requirements found \n";
-        return;
-    }
-
-    cout << "\nRequirements for " << department << ":\n";
-
-    int number = 1;
-
-    while (current != nullptr) {
-        cout << number << ". " << current->step << endl;
-        current = current->next;
-        number++;
-    }
-}
-
-void DeleteRequirements(RequirementNode *&head) {
-    while (head != nullptr) {
-        RequirementNode *nextNode = head->next;
-        delete head;
-        head = nextNode;
-    }
-}
-
-// BST Search
-StudentNode *SearchStudent(StudentNode *root, int id) {
-    if (root == nullptr) {
-        return nullptr;
-    }
-
-    if (id == root->id) {
-        return root;
-    }
-
-    if (id < root->id) {
-        return SearchStudent(root->left, id);
-    } else {
-        return SearchStudent(root->right, id);
-    }
-}
-
-// BST Insert
-StudentNode *InsertStudent(StudentNode *root, int id, string name,
-                           string department) {
-
-    if (root == nullptr) {
-        StudentNode *NewNode = new StudentNode;
-
-        NewNode->id = id;
-        NewNode->name = name;
-        NewNode->department = department;
-        NewNode->CompletedHours = 0;
-        NewNode->clearanceCompleted = false;
-        NewNode->left = nullptr;
-        NewNode->right = nullptr;
-
-        return NewNode;
-    }
-
-    if (id < root->id) {
-        root->left = InsertStudent(root->left, id, name, department);
-    } else if (id > root->id) {
-        root->right = InsertStudent(root->right, id, name, department);
-    } else {
-        cout << "Student ID already exists\n";
-    }
-
-    return root;
-}
-
-// Check pending requests
+// Check Pending Requests
 bool HasPendingRequest(int id) {
     for (int i = 0; i < queueCount; i++) {
         int index = (front + i) % MAX;
@@ -205,7 +206,7 @@ bool HasPendingRequest(int id) {
     return false;
 }
 
-// Check partially processed requests
+// Check Partially Processed Requests
 bool HasPartiallyProcessedRequest(int id) {
     for (int i = 0; i < queueCount; i++) {
         int index = (front + i) % MAX;
@@ -227,13 +228,15 @@ string ChooseDepartment() {
         cout << "1. Computer Science (CS)\n";
         cout << "2. Accounting\n";
 
-        choice = readInt("Enter your choice:");
+        choice = readInt("Enter your choice: ");
 
         if (choice == 1) {
             return "CS";
-        } else if (choice == 2) {
+        }
+        else if (choice == 2) {
             return "Accounting";
-        } else {
+        }
+        else {
             cout << "\nInvalid Choice \n choose 1 or 2\n";
         }
     }
@@ -244,11 +247,11 @@ void AddNewStudent() {
     string name;
     string department;
 
-    cout << "Enter Your Name: ";
+    cout << "Enter your name:";
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
     getline(cin, name);
 
-    department = ChooseDepartment();
+    department=ChooseDepartment();
 
     int id;
 
@@ -262,26 +265,27 @@ void AddNewStudent() {
     cout << "Student ID: " << id << endl;
 }
 
-// DisplayStudentsInorder
-void DisplayStudents(StudentNode *root, int &count) {
+// Display Students Inorder
+void DisplayStudents(StudentNode* root, int& count) {
     if (root == nullptr) {
         return;
     }
 
     DisplayStudents(root->left, count);
 
-    cout << "\nStudent " << count << endl;
-    cout << "Name: " << root->name << endl;
-    cout << "ID: " << root->id << endl;
-    cout << "Department: " << root->department << endl;
-    cout << "Completed Hours: " << root->CompletedHours << endl;
-    cout << "Required Hours: " << RequiredHours << endl;
+    cout << "\nStudent"<< count << endl;
+    cout << "Name:"<< root->name << endl;
+    cout << "ID:"<< root->id << endl;
+    cout << "Department:"<< root->department << endl;
+    cout << "Completed Hours:"<< root->CompletedHours << endl;
+    cout << "Required Hours:"<< RequiredHours << endl;
 
-    cout << "Clearance Status: ";
+    cout << "Clearance Status:";
 
     if (root->clearanceCompleted) {
         cout << "Completed\n";
-    } else {
+    }
+    else {
         cout << "Not Completed\n";
     }
 
@@ -304,11 +308,12 @@ void DisplayAllStudents() {
 void SearchByID() {
     int id = readInt("Enter Student ID:");
 
-    StudentNode *result = SearchStudent(root, id);
+    StudentNode* result = SearchStudent(root, id);
 
     if (result == nullptr) {
         cout << "\nStudent not found\n";
-    } else {
+    }
+    else {
         cout << "\nStudent found successfully\n";
         cout << "Name: " << result->name << endl;
         cout << "ID: " << result->id << endl;
@@ -320,7 +325,8 @@ void SearchByID() {
 
         if (result->clearanceCompleted) {
             cout << "Completed\n";
-        } else {
+        }
+        else {
             cout << "Not completed\n";
         }
 
@@ -332,7 +338,7 @@ void SearchByID() {
 void CheckCreditHours() {
     int id = readInt("Enter Student ID:");
 
-    StudentNode *student = SearchStudent(root, id);
+    StudentNode* student = SearchStudent(root, id);
 
     if (student == nullptr) {
         cout << "\nStudent not found\n";
@@ -354,7 +360,8 @@ void CheckCreditHours() {
     if (hours >= RequiredHours) {
         cout << "\nStudent has completed the required credit hours\n";
         cout << "Eligible for graduation clearance.\n";
-    } else {
+    }
+    else {
         cout << "\nStudent has not completed the required credit hours\n";
         cout << "Remaining Hours:" << RequiredHours - hours << endl;
     }
@@ -364,7 +371,7 @@ void CheckCreditHours() {
 void AddClearance() {
     int id = readInt("Enter Student ID:");
 
-    StudentNode *student = SearchStudent(root, id);
+    StudentNode* student = SearchStudent(root, id);
 
     if (student == nullptr) {
         cout << "Student not found\n";
@@ -377,7 +384,7 @@ void AddClearance() {
         cout << "Completed Hours  " << student->CompletedHours << endl;
         cout << "Required Hours " << RequiredHours << endl;
         cout << "Remaining Hours " << RequiredHours - student->CompletedHours
-             << endl;
+            << endl;
         return;
     }
 
@@ -415,7 +422,7 @@ void AddClearanceProcessNextClearance() {
 
     int id = requests[front];
 
-    StudentNode *student = SearchStudent(root, id);
+    StudentNode* student = SearchStudent(root, id);
 
     if (student == nullptr) {
         cout << "\nStudent not found\n";
@@ -426,7 +433,7 @@ void AddClearanceProcessNextClearance() {
         return;
     }
 
-    RequirementNode *step = GetRequirements(student->department);
+    RequirementNode* step = GetRequirements(student->department);
 
     if (step == nullptr) {
         cout << "\nNo requirements found for this department.\n";
@@ -512,7 +519,7 @@ void UndoLastClearanceStep() {
     }
 
     int id = CompletedStudentIDs[top];
-    StudentNode *student = SearchStudent(root, id);
+    StudentNode* student = SearchStudent(root, id);
 
     if (student == nullptr) {
         cout << "\nThe student no longer exists. Cannot undo this step.\n";
@@ -521,7 +528,7 @@ void UndoLastClearanceStep() {
 
     int requestIndex = -1;
 
-    // Check if the student's request is still in the queue.
+    // Check if the student's request still in the queue.
     for (int i = 0; i < queueCount; i++) {
         int index = (front + i) % MAX;
 
@@ -538,8 +545,9 @@ void UndoLastClearanceStep() {
         }
 
         finishedSteps[requestIndex]--;
-    } else {
-        // If the clearance was fully completed, put the request back at the front.
+    }
+    else {
+        // If the clearance was fully completed  put the request back at the front
         if (!student->clearanceCompleted) {
             cout << "\nThis clearance step cannot be undone now.\n";
             return;
@@ -550,7 +558,7 @@ void UndoLastClearanceStep() {
             return;
         }
 
-        RequirementNode *step = GetRequirements(student->department);
+        RequirementNode* step = GetRequirements(student->department);
         int totalSteps = 0;
 
         while (step != nullptr) {
@@ -583,7 +591,7 @@ void UndoLastClearanceStep() {
 }
 
 // BST Delete
-StudentNode *FindMin(StudentNode *root) {
+StudentNode* FindMin(StudentNode* root) {
     while (root->left != nullptr) {
         root = root->left;
     }
@@ -591,29 +599,34 @@ StudentNode *FindMin(StudentNode *root) {
     return root;
 }
 
-StudentNode *deleteStudent(StudentNode *root, int id) {
+StudentNode* deleteStudent(StudentNode* root, int id) {
     if (root == nullptr) {
         return nullptr;
     }
 
     if (id < root->id) {
         root->left = deleteStudent(root->left, id);
-    } else if (id > root->id) {
+    }
+    else if (id > root->id) {
         root->right = deleteStudent(root->right, id);
-    } else {
+    }
+    else {
         if (root->left == nullptr && root->right == nullptr) {
             delete root;
             return nullptr;
-        } else if (root->left == nullptr) {
-            StudentNode *temp = root->right;
+        }
+        else if (root->left == nullptr) {
+            StudentNode* temp = root->right;
             delete root;
             return temp;
-        } else if (root->right == nullptr) {
-            StudentNode *temp = root->left;
+        }
+        else if (root->right == nullptr) {
+            StudentNode* temp = root->left;
             delete root;
             return temp;
-        } else {
-            StudentNode *temp = FindMin(root->right);
+        }
+        else {
+            StudentNode* temp = FindMin(root->right);
 
             root->id = temp->id;
             root->name = temp->name;
@@ -652,7 +665,7 @@ void DeleteStudent() {
 void UpdateStudentInformation() {
     int id = readInt("Enter student ID: ");
 
-    StudentNode *student = SearchStudent(root, id);
+    StudentNode* student = SearchStudent(root, id);
 
     if (student == nullptr) {
         cout << "\nStudent not found\n";
@@ -672,7 +685,7 @@ void UpdateStudentInformation() {
     if (partialRequest) {
         cout << "\nName updated successfully.\n";
         cout << "Department cannot be changed while a request is partially "
-                "processed.\n";
+            "processed.\n";
         return;
     }
 
@@ -686,7 +699,7 @@ void UpdateStudentInformation() {
 }
 
 // Free BST memory
-void DeleteStudentTree(StudentNode *root) {
+void DeleteStudentTree(StudentNode* root) {
     if (root == nullptr) {
         return;
     }
