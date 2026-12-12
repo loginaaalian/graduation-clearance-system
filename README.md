@@ -101,7 +101,7 @@ On Linux or macOS:
 
 _ Testing _
 
-The project includes a separate Excel workbook containing 13 functional test cases, including test inputs, expected results, actual results, and execution status.
+The project includes a separate Excel workbook containing 23 functional test cases, including test inputs, expected results, actual results, and execution status.
 
 See the `Tests` folder for the test workbook.
 
